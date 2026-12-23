@@ -11,8 +11,8 @@ def test_legacy_postgres_url_is_normalized(monkeypatch):
     app = create_app()
 
     assert (
-        app.config["SQLALCHEMY_DATABASE_URI"]
-        == "postgresql://user:password@localhost/example"
+            app.config["SQLALCHEMY_DATABASE_URI"]
+            == "postgresql://user:password@localhost/example"
     )
 
 
@@ -31,13 +31,18 @@ def test_production_uses_secure_cookie_settings(monkeypatch):
 
 
 def test_test_config_keeps_secure_cookies_off():
-    app = create_app(
-        {
-            "TESTING": True,
-            "SECRET_KEY": "test-secret",
-            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
-        }
-    )
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test-secret",
+        "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+    })
 
     assert app.config["SESSION_COOKIE_SECURE"] is False
     assert app.config.get("REMEMBER_COOKIE_SECURE", False) is False
+
+
+def test_database_pool_pre_ping_enabled(app):
+    from blog.extensions import db
+
+    with app.app_context():
+        assert db.engine.pool._pre_ping is True

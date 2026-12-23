@@ -40,6 +40,9 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+        "pool_pre_ping": True,
+    }
 
     ckeditor.init_app(app)
     bootstrap.init_app(app)
