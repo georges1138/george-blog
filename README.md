@@ -23,7 +23,7 @@ The work focused on four areas:
 | --- | --- |
 | Most application logic lived in one `main.py` file | App factory with blueprints, controllers, services, and models |
 | Database tables were created directly by the application | Versioned schema changes with Flask-Migrate and Alembic |
-| No automated test suite | 24 pytest tests covering application behavior and production configuration |
+| No automated test suite | 25 pytest tests covering application behavior and production configuration |
 | No continuous integration | GitHub Actions runs tests and migration checks on every push |
 | Large vendored frontend dependencies lived in the repository | Static files reduced from 12 MB to 0.9 MB; about 67,000 vendored lines removed; container image reduced from 95.2 MB to 84.4 MB |
 | Development-oriented startup only | Docker, Gunicorn, PostgreSQL, and a live Railway deployment |
@@ -44,6 +44,10 @@ The modernization work included a review of several security and reliability pro
 | The application lacked production-specific hardening | Development assumptions do not hold when the app runs behind a public HTTPS proxy | Add secure cookie settings, `ProxyFix`, a non-root container user, production Gunicorn settings, and graceful shutdown | [`4d3c006`](https://github.com/georges1138/george-blog/commit/4d3c00607a40740f848db2d38c823ea7c3524809), [`dfbf874`](https://github.com/georges1138/george-blog/commit/dfbf87481317ccf27af7bcfbed135935d34857a0), [`44a4755`](https://github.com/georges1138/george-blog/commit/44a4755932555c8d28d4dcb3182870eb95e6fd31) |
 
 The generic login-error fix was made as part of the service-layer refactor in `f10b925`, rather than as a standalone security commit.
+
+## Production Database Connection Resilience
+
+The production SQLAlchemy engine uses `pool_pre_ping=True` to detect stale pooled PostgreSQL connections and reconnect before running queries, reducing errors after database restarts. A regression test verifies the setting; it does not prevent disconnects during an active query or transaction. See [`fe1fdbe`](https://github.com/georges1138/george-blog/commit/fe1fdbe).
 
 ## Known Limitations
 
@@ -158,7 +162,7 @@ Note: The PostgreSQL data is stored in a Docker volume and remains available bet
 
 ## Tests & Continuous Integration
 
-The project currently has **24 pytest tests** covering core application behavior, security regressions, static assets, and production configuration.
+The project currently has **25 pytest tests** covering core application behavior, security regressions, static assets, and production configuration.
 
 Run the complete test suite locally with:
 
